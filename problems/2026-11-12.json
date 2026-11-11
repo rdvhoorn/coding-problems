@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-12",
+  "title": "Masked Cross-Entropy",
+  "difficulty": "medium",
+  "topic": "losses",
+  "description": "Compute the mean **cross-entropy** over the tokens that are not masked out.\n\n`logits` has shape $(N, V)$, `targets` holds $N$ class ids in $[0, V)$, and `mask` holds $N$ booleans (`True` = counts towards the loss). Per token:\n\n$$\\ell_i = \\log \\sum_{v} e^{z_{i,v}} \\; - \\; z_{i, t_i}$$\n\n$$\\mathcal{L} = \\frac{\\sum_i m_i \\, \\ell_i}{\\sum_i m_i}$$\n\nCompute the log-sum-exp stably (logits can be as large as `1000`). Masked-out tokens may contain anything and must not affect the result. If no token is unmasked, return `0.0`. Return a Python `float`.",
+  "signature": "def solution(logits: np.ndarray, targets: np.ndarray, mask: np.ndarray) -> float:",
+  "array_args": {"logits": "float64", "targets": "int64", "mask": "bool"},
+  "examples": [
+    {"args": [[[0.0, 0.0]], [1], [true]], "expected": 0.69314718, "explanation": "Uniform over 2 classes: loss = log 2."},
+    {"args": [[[0.0, 0.0], [5.0, -5.0]], [0, 1], [true, false]], "expected": 0.69314718, "explanation": "Second token is masked out, so only log 2 remains."}
+  ],
+  "public_tests": [
+    {"args": [[[0.0, 0.0]], [1], [true]], "expected": 0.69314718},
+    {"args": [[[2.0, 1.0, 0.1], [0.5, 2.5, 0.3]], [0, 2], [true, true]], "expected": 1.41853977},
+    {"args": [[[0.0, 0.0], [5.0, -5.0]], [0, 1], [true, false]], "expected": 0.69314718}
+  ],
+  "hidden_tests": [
+    {"args": [[[1.0, 2.0]], [0], [false]], "expected": 0.0},
+    {"args": [[[1000.0, 0.0], [0.0, 1000.0]], [0, 0], [true, true]], "expected": 500.0},
+    {"args": [[[3.0, 3.0, 3.0, 3.0]], [2], [true]], "expected": 1.38629436},
+    {"args": [[[10.0, 0.0, 0.0], [0.0, 10.0, 0.0], [1.0, 1.0, 8.0]], [0, 1, 2], [true, true, true]], "expected": 0.0006679},
+    {"args": [[[1.0, -1.0], [-1.0, 1.0], [0.3, 0.7]], [1, 1, 0], [true, false, true]], "expected": 1.51997163},
+    {"args": [[[0.0, 0.0, 0.0]], [0], [true]], "expected": 1.09861229},
+    {"args": [[[-1000.0, 0.0, 5.0], [2.0, 2.0, 2.0]], [2, 1], [true, true]], "expected": 0.55266382},
+    {"args": [[[0.1, 0.2, 0.3, 0.4], [4.0, 3.0, 2.0, 1.0]], [3, 3], [false, true]], "expected": 3.4401897}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-18",
+  "title": "Top-p (Nucleus) Filtering",
+  "difficulty": "medium",
+  "topic": "sampling",
+  "description": "Before sampling the next token, **nucleus filtering** keeps only the most likely tokens whose probabilities add up to at least $p$, and masks out the rest.\n\n1. Convert `logits` (shape $(V,)$) to probabilities with softmax.\n2. Sort tokens by probability, highest first; break ties by the **lower index first**.\n3. Keep the shortest prefix of that order whose cumulative probability is $\\ge p$ (so the top token is always kept).\n4. Return a copy of `logits` where every token *not* kept is set to `-inf`; kept tokens keep their original logit. The order of the output matches the input.\n\n$0 < p \\le 1$.",
+  "signature": "def solution(logits: np.ndarray, p: float) -> np.ndarray:",
+  "array_args": {"logits": "float64"},
+  "examples": [
+    {"args": [[2.0, 1.0, 0.0], 0.5], "expected": [2.0, {"$float": "-inf"}, {"$float": "-inf"}], "explanation": "Token 0 alone has probability ~0.665 >= 0.5."},
+    {"args": [[2.0, 1.0, 0.0], 0.8], "expected": [2.0, 1.0, {"$float": "-inf"}], "explanation": "Tokens 0 and 1 sum to ~0.91 >= 0.8."}
+  ],
+  "public_tests": [
+    {"args": [[2.0, 1.0, 0.0], 0.5], "expected": [2.0, {"$float": "-inf"}, {"$float": "-inf"}]},
+    {"args": [[2.0, 1.0, 0.0], 0.8], "expected": [2.0, 1.0, {"$float": "-inf"}]},
+    {"args": [[0.0, 3.0, 1.0, 3.0], 0.9], "expected": [{"$float": "-inf"}, 3.0, {"$float": "-inf"}, 3.0]}
+  ],
+  "hidden_tests": [
+    {"args": [[5.0], 0.3], "expected": [5.0]},
+    {"args": [[1.0, 1.0, 1.0, 1.0], 0.6], "expected": [1.0, 1.0, 1.0, {"$float": "-inf"}]},
+    {"args": [[1.0, 1.0, 1.0, 1.0], 1.0], "expected": [1.0, 1.0, 1.0, 1.0]},
+    {"args": [[0.0, 10.0, 0.0], 0.99], "expected": [{"$float": "-inf"}, 10.0, {"$float": "-inf"}]},
+    {"args": [[3.0, 2.0, 1.0, 0.0], 0.99], "expected": [3.0, 2.0, 1.0, 0.0]},
+    {"args": [[-1.0, 4.0, 2.0, 2.0, 0.5], 0.95], "expected": [{"$float": "-inf"}, 4.0, 2.0, 2.0, {"$float": "-inf"}]},
+    {"args": [[1000.0, 999.0, 0.0], 0.7], "expected": [1000.0, {"$float": "-inf"}, {"$float": "-inf"}]},
+    {"args": [[0.1, 0.2, 0.3, 0.4, 0.5, 0.6], 0.3], "expected": [{"$float": "-inf"}, {"$float": "-inf"}, {"$float": "-inf"}, {"$float": "-inf"}, 0.5, 0.6]}
+  ]
+}

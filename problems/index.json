@@ -1,0 +1,50 @@
+[
+  {
+    "date": "2026-11-09",
+    "title": "One-Hot Encoding",
+    "difficulty": "easy",
+    "topic": "encodings"
+  },
+  {
+    "date": "2026-11-10",
+    "title": "Numerically Stable Softmax",
+    "difficulty": "easy",
+    "topic": "activations"
+  },
+  {
+    "date": "2026-11-11",
+    "title": "Padding Mask from Lengths",
+    "difficulty": "medium",
+    "topic": "masks"
+  },
+  {
+    "date": "2026-11-12",
+    "title": "Masked Cross-Entropy",
+    "difficulty": "medium",
+    "topic": "losses"
+  },
+  {
+    "date": "2026-11-16",
+    "title": "Top-k Accuracy",
+    "difficulty": "easy",
+    "topic": "metrics"
+  },
+  {
+    "date": "2026-11-17",
+    "title": "Layer Normalization",
+    "difficulty": "easy",
+    "topic": "normalization"
+  },
+  {
+    "date": "2026-11-18",
+    "title": "Top-p (Nucleus) Filtering",
+    "difficulty": "medium",
+    "topic": "sampling"
+  },
+  {
+    "date": "2026-11-19",
+    "title": "Prefix-LM Mask with Packed Segments",
+    "difficulty": "medium",
+    "topic": "masks"
+  }
+]

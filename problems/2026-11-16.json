@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-16",
+  "title": "Top-k Accuracy",
+  "difficulty": "easy",
+  "topic": "metrics",
+  "description": "Compute the **top-$k$ accuracy** of a classifier.\n\n`scores` has shape $(N, C)$ (higher = more likely), `labels` holds the $N$ true classes. A prediction counts as correct when the true class is among the $k$ highest scores. To make ties unambiguous, use this exact rule:\n\n$$\\text{correct}_i = \\Big[\\; \\big|\\{\\, c : s_{i,c} > s_{i,y_i} \\}\\big| < k \\;\\Big]$$\n\ni.e. fewer than $k$ classes score *strictly* higher than the true class. Return the fraction of correct rows as a `float`; return `0.0` if $N = 0$.",
+  "signature": "def solution(scores: np.ndarray, labels: np.ndarray, k: int) -> float:",
+  "array_args": {"scores": "float64", "labels": "int64"},
+  "examples": [
+    {"args": [[[0.1, 0.7, 0.2], [0.5, 0.3, 0.2]], [2, 0], 1], "expected": 0.5, "explanation": "Row 0's best class is 1 (wrong), row 1's is 0 (right): 1/2."},
+    {"args": [[[0.1, 0.7, 0.2], [0.5, 0.3, 0.2]], [2, 0], 2], "expected": 1.0, "explanation": "With k = 2, class 2 is row 0's runner-up."}
+  ],
+  "public_tests": [
+    {"args": [[[0.1, 0.7, 0.2], [0.5, 0.3, 0.2]], [2, 0], 1], "expected": 0.5},
+    {"args": [[[0.1, 0.7, 0.2], [0.5, 0.3, 0.2]], [2, 0], 2], "expected": 1.0},
+    {"args": [[[1.0, 2.0, 3.0, 4.0]], [0], 3], "expected": 0.0}
+  ],
+  "hidden_tests": [
+    {"args": [[[0.3, 0.3, 0.4]], [0], 2], "expected": 1.0},
+    {"args": [[[0.5, 0.5]], [1], 1], "expected": 1.0},
+    {"args": [[[1.0, 2.0, 3.0]], [0], 3], "expected": 1.0},
+    {"args": [[[1.0, 2.0, 3.0]], [0], 5], "expected": 1.0},
+    {"args": [[[9.0, 1.0], [1.0, 9.0], [5.0, 5.0], [0.0, 1.0]], [0, 0, 1, 0], 1], "expected": 0.5},
+    {"args": [[[-1.0, -2.0, -3.0], [-3.0, -2.0, -1.0]], [2, 2], 1], "expected": 0.5},
+    {"args": [[[0.2, 0.2, 0.2, 0.4], [0.1, 0.2, 0.3, 0.4], [0.4, 0.3, 0.2, 0.1]], [0, 1, 1], 2], "expected": 0.66666667},
+    {"args": [[[4.0, 3.0, 2.0, 1.0, 0.0]], [4], 4], "expected": 0.0}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-11",
+  "title": "Padding Mask from Lengths",
+  "difficulty": "medium",
+  "topic": "masks",
+  "description": "A batch of $N$ sequences is padded to a common length $T$. Build the boolean **padding mask** that is `True` for real tokens and `False` for padding.\n\n- `lengths[i]` is the true length of sequence $i$.\n- $T$ = `max_len`, or `max(lengths)` if `max_len` is `None` (and $0$ for an empty batch). Every length is $\\le T$.\n- `padding_side` is `\"right\"` (tokens first, padding after) or `\"left\"` (padding first, tokens at the end):\n\n$$\\text{right: } m_{i,j} = [\\,j < L_i\\,] \\qquad \\text{left: } m_{i,j} = [\\,j \\ge T - L_i\\,]$$\n\nReturn a **bool** array of shape $(N, T)$.",
+  "signature": "def solution(lengths: list[int], max_len: int | None, padding_side: str) -> np.ndarray:",
+  "examples": [
+    {"args": [[2, 3], null, "right"], "expected": [[true, true, false], [true, true, true]], "explanation": "T = 3; the first sequence has one padding slot at the end."},
+    {"args": [[1, 3], 4, "left"], "expected": [[false, false, false, true], [false, true, true, true]], "explanation": "Left padding puts the real tokens at the end."}
+  ],
+  "public_tests": [
+    {"args": [[2, 3], null, "right"], "expected": [[true, true, false], [true, true, true]]},
+    {"args": [[1, 3], 4, "left"], "expected": [[false, false, false, true], [false, true, true, true]]},
+    {"args": [[0, 2], 2, "right"], "expected": [[false, false], [true, true]]}
+  ],
+  "hidden_tests": [
+    {"args": [[], null, "right"], "expected": []},
+    {"args": [[], 3, "left"], "expected": []},
+    {"args": [[3], null, "left"], "expected": [[true, true, true]]},
+    {"args": [[0], 3, "left"], "expected": [[false, false, false]]},
+    {"args": [[1, 2, 3, 4], null, "left"], "expected": [[false, false, false, true], [false, false, true, true], [false, true, true, true], [true, true, true, true]]},
+    {"args": [[4, 1, 0], 5, "right"], "expected": [[true, true, true, true, false], [true, false, false, false, false], [false, false, false, false, false]]},
+    {"args": [[2, 2], null, "left"], "expected": [[true, true], [true, true]]},
+    {"args": [[5, 3], 6, "left"], "expected": [[false, true, true, true, true, true], [false, false, false, true, true, true]]},
+    {"args": [[0, 0], null, "right"], "expected": [[], []]}
+  ]
+}

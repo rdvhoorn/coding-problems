@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-19",
+  "title": "Prefix-LM Mask with Packed Segments",
+  "difficulty": "medium",
+  "topic": "masks",
+  "description": "Several sequences are **packed** into one row of length $T$. `segment_ids[t]` says which sequence token $t$ belongs to. Ids are $0, 1, 2, \\dots$ in order, and each segment is contiguous. Each segment $s$ is a *prefix-LM* example: its first `prefix_lengths[s]` tokens form a prefix that attends bidirectionally, and the remaining tokens attend causally.\n\nLet $\\text{pos}(j)$ be token $j$'s position inside its own segment (starting at 0). Query $i$ may attend to key $j$ iff\n\n$$\\text{seg}(i) = \\text{seg}(j) \\;\\wedge\\; \\big(\\, j \\le i \\;\\vee\\; \\text{pos}(j) < \\text{prefix\\_lengths}[\\text{seg}(j)] \\,\\big)$$\n\nReturn a **bool** array of shape $(T, T)$ (rows = queries $i$, columns = keys $j$). A prefix length of 0 gives a plain causal block, and a prefix length $\\ge$ the segment length gives a full block.",
+  "signature": "def solution(segment_ids: list[int], prefix_lengths: list[int]) -> np.ndarray:",
+  "examples": [
+    {"args": [[0, 0, 0], [2]], "expected": [[true, true, false], [true, true, false], [true, true, true]], "explanation": "Tokens 0 and 1 are the prefix and see each other; token 2 sees everything before it."},
+    {"args": [[0, 0, 1, 1], [0, 1]], "expected": [[true, false, false, false], [true, true, false, false], [false, false, true, false], [false, false, true, true]], "explanation": "Two blocks: segment 0 is causal, segment 1 has a 1-token prefix (which is just causal too)."}
+  ],
+  "public_tests": [
+    {"args": [[0, 0, 0], [2]], "expected": [[true, true, false], [true, true, false], [true, true, true]]},
+    {"args": [[0, 0, 1, 1], [0, 1]], "expected": [[true, false, false, false], [true, true, false, false], [false, false, true, false], [false, false, true, true]]},
+    {"args": [[0, 0, 0, 1, 1, 1], [1, 2]], "expected": [[true, false, false, false, false, false], [true, true, false, false, false, false], [true, true, true, false, false, false], [false, false, false, true, true, false], [false, false, false, true, true, false], [false, false, false, true, true, true]]}
+  ],
+  "hidden_tests": [
+    {"args": [[], []], "expected": []},
+    {"args": [[0], [0]], "expected": [[true]]},
+    {"args": [[0, 0, 0, 0], [0]], "expected": [[true, false, false, false], [true, true, false, false], [true, true, true, false], [true, true, true, true]]},
+    {"args": [[0, 0, 0, 0], [4]], "expected": [[true, true, true, true], [true, true, true, true], [true, true, true, true], [true, true, true, true]]},
+    {"args": [[0, 0, 0, 0], [9]], "expected": [[true, true, true, true], [true, true, true, true], [true, true, true, true], [true, true, true, true]]},
+    {"args": [[0, 1, 2], [1, 0, 3]], "expected": [[true, false, false], [false, true, false], [false, false, true]]},
+    {"args": [[0, 0, 1, 1, 1, 2], [2, 3, 1]], "expected": [[true, true, false, false, false, false], [true, true, false, false, false, false], [false, false, true, true, true, false], [false, false, true, true, true, false], [false, false, true, true, true, false], [false, false, false, false, false, true]]},
+    {"args": [[0, 0, 0, 0, 0, 1, 1], [3, 0]], "expected": [[true, true, true, false, false, false, false], [true, true, true, false, false, false, false], [true, true, true, false, false, false, false], [true, true, true, true, false, false, false], [true, true, true, true, true, false, false], [false, false, false, false, false, true, false], [false, false, false, false, false, true, true]]},
+    {"args": [[0, 1, 1, 1, 1], [0, 2]], "expected": [[true, false, false, false, false], [false, true, true, false, false], [false, true, true, false, false], [false, true, true, true, false], [false, true, true, true, true]]}
+  ]
+}

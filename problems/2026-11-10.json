@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-10",
+  "title": "Numerically Stable Softmax",
+  "difficulty": "easy",
+  "topic": "activations",
+  "description": "Apply **softmax** to every row of a 2-D array `x` of shape $(N, D)$:\n\n$$\\text{softmax}(x)_{i,j} = \\frac{e^{x_{i,j} - m_i}}{\\sum_k e^{x_{i,k} - m_i}}, \\qquad m_i = \\max_k x_{i,k}$$\n\nSubtracting the row maximum $m_i$ doesn't change the result mathematically, but keeps `exp` from overflowing (tests include values like `1000`).\n\nEntries may be `-inf` (masked out); they must get probability `0`. Every row has at least one finite value. Return an array of the same shape.",
+  "signature": "def solution(x: np.ndarray) -> np.ndarray:",
+  "array_args": {"x": "float64"},
+  "examples": [
+    {"args": [[[0.0, 0.0]]], "expected": [[0.5, 0.5]], "explanation": "Equal logits give equal probabilities."},
+    {"args": [[[1000.0, 1000.0, {"$float": "-inf"}]]], "expected": [[0.5, 0.5, 0.0]], "explanation": "Huge values must not overflow; -inf gets probability 0."}
+  ],
+  "public_tests": [
+    {"args": [[[1.0, 2.0, 3.0]]], "expected": [[0.09003057, 0.24472847, 0.66524096]]},
+    {"args": [[[0.0, 0.0], [0.0, 1.0986122886681098]]], "expected": [[0.5, 0.5], [0.25, 0.75]]},
+    {"args": [[[1000.0, 1000.0, {"$float": "-inf"}]]], "expected": [[0.5, 0.5, 0.0]]}
+  ],
+  "hidden_tests": [
+    {"args": [[[5.0]]], "expected": [[1.0]]},
+    {"args": [[[-1000.0, -1000.0]]], "expected": [[0.5, 0.5]]},
+    {"args": [[[1.0, 2.0], [3.0, 4.0], [-5.0, 5.0]]], "expected": [[0.26894142, 0.73105858], [0.26894142, 0.73105858], [4.54e-05, 0.9999546]]},
+    {"args": [[[{"$float": "-inf"}, 0.0, {"$float": "-inf"}]]], "expected": [[0.0, 1.0, 0.0]]},
+    {"args": [[[710.0, 0.0]]], "expected": [[1.0, 0.0]]},
+    {"args": [[[0.5, -0.25, 2.0, 1.0], [3.0, 3.0, 3.0, 3.0]]], "expected": [[0.13153089, 0.06213079, 0.58948055, 0.21685777], [0.25, 0.25, 0.25, 0.25]]},
+    {"args": [[[-2.0, {"$float": "-inf"}, 1.0], [0.0, 1.0, 2.0]]], "expected": [[0.04742587, 0.0, 0.95257413], [0.09003057, 0.24472847, 0.66524096]]},
+    {"args": [[[1e-09, 2e-09, -1e-09]]], "expected": [[0.33333333, 0.33333333, 0.33333333]]}
+  ]
+}
