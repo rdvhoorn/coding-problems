@@ -1,7 +1,8 @@
 // Code editor: Monaco from the CDN, with a plain <textarea> fallback.
-// Interface: {getValue(), setValue(s), onChange(fn), focus(), addCommand(keys, fn)}
+// Interface: {getValue(), setValue(s), onChange(fn), focus(), addCommand(keys, fn), setAutocomplete(on)}
 
 import { CDN } from './util.js';
+import { assist } from './assist.js';
 
 const MONACO_TIMEOUT_MS = 15000;
 let monacoPromise = null;
@@ -30,7 +31,80 @@ function loadMonaco() {
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
+// ------------------------------------------------------------ Jedi-backed language features
+
+let autocompleteOn = true;
+let providersRegistered = false;
+
+function registerProviders(monaco) {
+  if (providersRegistered) return;
+  providersRegistered = true;
+  const K = monaco.languages.CompletionItemKind;
+  const KIND = {
+    function: K.Function, module: K.Module, class: K.Class, instance: K.Variable, keyword: K.Keyword,
+    param: K.Variable, statement: K.Variable, property: K.Property, path: K.File,
+  };
+
+  monaco.languages.registerCompletionItemProvider('python', {
+    triggerCharacters: ['.'],
+    async provideCompletionItems(model, position) {
+      if (!autocompleteOn) return { suggestions: [] };
+      const res = await assist.complete(model.getValue(), position.lineNumber, position.column - 1);
+      if (!res) return { suggestions: [], incomplete: true };
+      const word = model.getWordUntilPosition(position);
+      const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
+      return {
+        suggestions: res.items.map((c, i) => ({
+          label: c.name,
+          kind: KIND[c.type] ?? K.Text,
+          insertText: c.name,
+          range,
+          detail: c.type,
+          sortText: String(i).padStart(4, '0'),
+          dccRef: { id: res.id, index: i },
+        })),
+      };
+    },
+    async resolveCompletionItem(item) {
+      const d = item.dccRef && await assist.describe(item.dccRef.id, item.dccRef.index);
+      if (d) {
+        if (d.signature) item.detail = d.signature;
+        if (d.doc) item.documentation = d.doc;
+      }
+      return item;
+    },
+  });
+
+  monaco.languages.registerSignatureHelpProvider('python', {
+    signatureHelpTriggerCharacters: ['(', ','],
+    signatureHelpRetriggerCharacters: [','],
+    async provideSignatureHelp(model, position) {
+      if (!autocompleteOn) return null;
+      const s = await assist.signatures(model.getValue(), position.lineNumber, position.column - 1);
+      if (!s) return null;
+      return {
+        value: {
+          signatures: [{ label: s.label, documentation: s.doc, parameters: s.params.map((p) => ({ label: p })) }],
+          activeSignature: 0,
+          activeParameter: s.index ?? 0,
+        },
+        dispose() {},
+      };
+    },
+  });
+}
+
+function autocompleteOptions(on) {
+  return {
+    quickSuggestions: on ? { other: true, comments: false, strings: false } : false,
+    quickSuggestionsDelay: 120,
+    suggestOnTriggerCharacters: on,
+    parameterHints: { enabled: on },
+  };
+}
+
 function monacoEditor(monaco, container, value) {
+  registerProviders(monaco);
   const editor = monaco.editor.create(container, {
     value,
     language: 'python',
@@ -41,11 +115,9 @@ function monacoEditor(monaco, container, value) {
     insertSpaces: true,
     minimap: { enabled: false },
     scrollBeyondLastLine: false,
-    // "By hand": no autocomplete popups.
-    quickSuggestions: false,
-    suggestOnTriggerCharacters: false,
+    // Suggestions come from Jedi only (see registerProviders); toggled via setAutocomplete.
     wordBasedSuggestions: 'off',
-    parameterHints: { enabled: false },
+    ...autocompleteOptions(autocompleteOn),
     renderWhitespace: 'boundary',
     padding: { top: 8 },
   });
@@ -62,6 +134,10 @@ function monacoEditor(monaco, container, value) {
     onChange: (fn) => editor.onDidChangeModelContent(() => fn()),
     focus: () => editor.focus(),
     addCommand: (k, fn) => editor.addCommand(keys[k], fn),
+    setAutocomplete: (on) => {
+      autocompleteOn = on;
+      editor.updateOptions(autocompleteOptions(on));
+    },
     dispose: () => editor.dispose(),
   };
 }
@@ -94,6 +170,7 @@ function textareaEditor(container, value) {
     onChange: (fn) => ta.addEventListener('input', fn),
     focus: () => ta.focus(),
     addCommand: (k, fn) => commands.push({ k, fn }),
+    setAutocomplete: () => {},
     dispose: () => ta.remove(),
   };
 }

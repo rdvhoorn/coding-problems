@@ -11,17 +11,23 @@ A scheduled Claude task writes the next week's 4 problems every Sunday evening a
 ## Using it
 
 - **Today**: the problem for today's date in Europe/Amsterdam. Fri–Sun shows "No challenge today".
-- **Run** (`Ctrl/Cmd+Enter`) runs the public tests and shows input / expected / actual / stdout.
-- **Submit** (`Ctrl/Cmd+Shift+Enter`) runs public + hidden tests and shows your score. The inputs and
-  expected values of failing hidden tests are shown only after you submit.
+- The **tests panel** under the editor always shows the public test cases as tabs (input + expected). After a run,
+  each tab also shows the actual value, any error and stdout.
+- **Run** (`Ctrl/Cmd+Enter`) runs the public tests.
+- **Submit** (`Ctrl/Cmd+Shift+Enter`) runs public + hidden tests and shows your score. Hidden tests only ever
+  report **pass/fail** (a row of ✓/✗ chips). Their inputs, expected values and errors are never shown.
 - **Timer**: a soft 15-minute countdown that starts on your first keystroke. When it hits zero it tells you and
-  keeps counting overtime. Nothing is locked.
+  keeps counting overtime; nothing is locked. A perfect Submit **stops** it and shows your solve time (✓ 11:32).
+  ↺ resets it.
+- **Autocomplete**: completions and parameter hints (including NumPy, e.g. `np.` and `x.` on `np.ndarray`
+  parameters) come from [Jedi](https://jedi.readthedocs.io), running in a second Pyodide worker. It loads a few
+  seconds after the page. Turn it off with the *Autocomplete* checkbox to practise fully by hand.
 - Each test has a **2 s time limit**. An infinite loop kills and restarts the Python worker instead of freezing
   the tab. After two timeouts in a row the remaining tests are skipped.
-- Your code, best score and timer are saved per day in `localStorage`.
+- Your code, best score and timer are saved per day in this browser's `localStorage`.
 - **Archive** lists all past problems (future ones stay hidden) with your best score.
 
-Hidden tests are not *rendered* before you submit, but they are in the problem JSON the page downloads. This is
+Hidden tests are never *rendered*, but they are in the problem JSON the page downloads. This is
 a personal tool, so that's fine; just don't open DevTools.
 
 ## Run locally
@@ -45,8 +51,10 @@ Every push to `main` redeploys automatically. `.nojekyll` makes Pages serve the 
 index.html, css/, js/          the static site (no build)
   js/app.js                    routing, problem view, results, timer, persistence
   js/runner.js / js/worker.js  Pyodide worker + per-test timeout
-  js/editor.js                 Monaco editor (textarea fallback)
+  js/editor.js                 Monaco editor (textarea fallback) + completion providers
+  js/assist.js / assist-worker.js  Jedi autocomplete in a separate Pyodide worker
 py/harness.py                  test harness shared by the browser and validate.py
+py/assist.py                   Jedi completions / signature help (with NumPy runtime fallbacks)
 problems/YYYY-MM-DD.json       one problem per challenge day
 problems/index.json            list of all problems (generated, used by the archive)
 problems/backlog.json          one-line idea backlog for the weekly job
