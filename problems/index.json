@@ -46,5 +46,29 @@
     "title": "Prefix-LM Mask with Packed Segments",
     "difficulty": "medium",
     "topic": "masks"
+  },
+  {
+    "date": "2026-11-23",
+    "title": "Binary Cross-Entropy with Logits",
+    "difficulty": "easy",
+    "topic": "losses"
+  },
+  {
+    "date": "2026-11-24",
+    "title": "Linear Warmup + Cosine Decay",
+    "difficulty": "easy",
+    "topic": "optimizers"
+  },
+  {
+    "date": "2026-11-25",
+    "title": "Rotary Position Embedding",
+    "difficulty": "medium",
+    "topic": "positional encodings"
+  },
+  {
+    "date": "2026-11-26",
+    "title": "Softmax Cross-Entropy Gradient",
+    "difficulty": "medium",
+    "topic": "backprop"
   }
 ]

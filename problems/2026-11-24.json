@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-24",
+  "title": "Linear Warmup + Cosine Decay",
+  "difficulty": "easy",
+  "topic": "optimizers",
+  "description": "A common learning-rate schedule ramps up linearly for `warmup` steps and then decays to zero along a half cosine by step `total`. Return the **multiplier** (peak learning rate $= 1$) at integer step $t \\ge 0$:\n\n$$m(t) = \\begin{cases} t / w & t < w \\\\ \\tfrac{1}{2}\\left(1 + \\cos\\left(\\pi \\cdot \\frac{t - w}{T - w}\\right)\\right) & w \\le t < T \\\\ 0 & t \\ge T \\end{cases}$$\n\nwhere $w$ = `warmup` and $T$ = `total`. So step $0$ gives $0$ (unless $w = 0$), step $w$ gives the peak $1$, and the schedule reaches $0$ at $T$ and stays there. $0 \\le w < T$; `warmup = 0` means no warmup. Return a Python `float`.",
+  "signature": "def solution(step: int, warmup: int, total: int) -> float:",
+  "examples": [
+    {"args": [5, 10, 110], "expected": 0.5, "explanation": "Halfway through warmup: 5 / 10 = 0.5."},
+    {"args": [60, 10, 110], "expected": 0.5, "explanation": "Halfway through the decay: (1 + cos(pi/2)) / 2 = 0.5."}
+  ],
+  "public_tests": [
+    {"args": [5, 10, 110], "expected": 0.5},
+    {"args": [60, 10, 110], "expected": 0.5},
+    {"args": [10, 10, 110], "expected": 1.0}
+  ],
+  "hidden_tests": [
+    {"args": [0, 10, 110], "expected": 0.0},
+    {"args": [0, 0, 100], "expected": 1.0},
+    {"args": [25, 0, 100], "expected": 0.85355339},
+    {"args": [110, 10, 110], "expected": 0.0},
+    {"args": [500, 10, 110], "expected": 0.0},
+    {"args": [9, 10, 110], "expected": 0.9},
+    {"args": [109, 10, 110], "expected": 0.00024672},
+    {"args": [3, 4, 5], "expected": 0.75},
+    {"args": [4, 4, 5], "expected": 1.0},
+    {"args": [1, 0, 3], "expected": 0.75}
+  ]
+}

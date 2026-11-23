@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-23",
+  "title": "Binary Cross-Entropy with Logits",
+  "difficulty": "easy",
+  "topic": "losses",
+  "description": "Compute the mean **binary cross-entropy** directly from logits $z$ (shape $(N,)$) and targets $y \\in [0, 1]$ (shape $(N,)$, soft labels allowed).\n\nWith $\\sigma(z) = 1/(1+e^{-z})$ the per-element loss is\n\n$$\\ell_i = -\\big[y_i \\log \\sigma(z_i) + (1-y_i)\\log(1-\\sigma(z_i))\\big]$$\n\nComputing $\\sigma$ first overflows or gives $\\log 0$ for large $|z|$. Use the equivalent stable form\n\n$$\\ell_i = \\max(z_i, 0) - z_i y_i + \\log\\big(1 + e^{-|z_i|}\\big)$$\n\nReturn the mean $\\frac{1}{N}\\sum_i \\ell_i$ as a Python `float`. Empty input returns `0.0`. Logits can be as large as $\\pm 1000$.",
+  "signature": "def solution(logits: np.ndarray, targets: np.ndarray) -> float:",
+  "array_args": {"logits": "float64", "targets": "float64"},
+  "examples": [
+    {"args": [[0.0], [1.0]], "expected": 0.69314718, "explanation": "sigma(0) = 0.5, so the loss is log 2."},
+    {"args": [[0.0, 0.0], [1.0, 0.0]], "expected": 0.69314718, "explanation": "Both elements have loss log 2, the mean is log 2 ~ 0.693."}
+  ],
+  "public_tests": [
+    {"args": [[0.0], [1.0]], "expected": 0.69314718},
+    {"args": [[2.0, -1.0, 0.5], [1.0, 0.0, 1.0]], "expected": 0.30475556},
+    {"args": [[3.0, -3.0], [0.0, 1.0]], "expected": 3.04858735}
+  ],
+  "hidden_tests": [
+    {"args": [[], []], "expected": 0.0},
+    {"args": [[1000.0], [1.0]], "expected": 0.0},
+    {"args": [[-1000.0], [1.0]], "expected": 1000.0},
+    {"args": [[1000.0, -1000.0], [0.0, 0.0]], "expected": 500.0},
+    {"args": [[0.3, -0.7, 1.2, -2.5], [0.5, 0.5, 0.25, 0.9]], "expected": 1.23742837},
+    {"args": [[20.0], [1.0]], "expected": 0.0},
+    {"args": [[-0.1], [0.0]], "expected": 0.64439666},
+    {"args": [[4.0, -2.0, 0.0, 7.5, -6.0], [1.0, 1.0, 0.0, 0.0, 0.0]], "expected": 2.06825075},
+    {"args": [[50.0, 50.0], [1.0, 0.0]], "expected": 25.0}
+  ]
+}

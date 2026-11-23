@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-26",
+  "title": "Softmax Cross-Entropy Gradient",
+  "difficulty": "medium",
+  "topic": "backprop",
+  "description": "Compute the gradient of the **mean softmax cross-entropy** with respect to the logits, skipping ignored rows.\n\n`logits` has shape $(N, C)$ and `targets` shape $(N,)$ with class ids in $[0, C)$, or `-100` for a row to ignore. Let $M$ be the number of non-ignored rows. The loss is\n\n$$L = \\frac{1}{M}\\sum_{i:\\,y_i \\ne -100} -\\log \\operatorname{softmax}(z_i)_{y_i}$$\n\nand its gradient is\n\n$$\\frac{\\partial L}{\\partial z_{i,c}} = \\frac{\\operatorname{softmax}(z_i)_c - [c = y_i]}{M}$$\n\nfor non-ignored rows, and $0$ for every entry of an ignored row. If all rows are ignored ($M = 0$), return all zeros. Compute softmax stably (subtract the row max): logits can be as large as $1000$. Return a float array of shape $(N, C)$.",
+  "signature": "def solution(logits: np.ndarray, targets: np.ndarray) -> np.ndarray:",
+  "array_args": {"logits": "float64", "targets": "int64"},
+  "examples": [
+    {"args": [[[0.0, 0.0]], [1]], "expected": [[0.5, -0.5]], "explanation": "softmax = [0.5, 0.5], minus the one-hot [0, 1], divided by M = 1."},
+    {"args": [[[0.0, 0.0], [5.0, 1.0]], [0, -100]], "expected": [[-0.5, 0.5], [0.0, 0.0]], "explanation": "Row 1 is ignored, so M = 1 and row 1 is all zeros."}
+  ],
+  "public_tests": [
+    {"args": [[[0.0, 0.0]], [1]], "expected": [[0.5, -0.5]]},
+    {"args": [[[0.0, 0.0], [5.0, 1.0]], [0, -100]], "expected": [[-0.5, 0.5], [0.0, 0.0]]},
+    {"args": [[[1.0, 2.0, 3.0], [0.0, 0.0, 0.0]], [2, 0]], "expected": [[0.04501529, 0.12236424, -0.16737952], [-0.33333333, 0.16666667, 0.16666667]]}
+  ],
+  "hidden_tests": [
+    {"args": [[[1.0, 2.0], [3.0, 4.0]], [-100, -100]], "expected": [[0.0, 0.0], [0.0, 0.0]]},
+    {"args": [[[7.0]], [0]], "expected": [[0.0]]},
+    {"args": [[[1000.0, 0.0, -1000.0]], [0]], "expected": [[0.0, 0.0, 0.0]]},
+    {"args": [[[1000.0, 1000.0, 0.0], [-5.0, 2.0, 1.0]], [2, 1]], "expected": [[0.25, 0.25, -0.5], [0.0003331, -0.13471422, 0.13438113]]},
+    {"args": [[[0.5, -0.5, 1.5, 0.0], [2.0, 2.0, 2.0, 2.0], [-1.0, 0.0, 1.0, 3.0]], [3, -100, 0]], "expected": [[0.10654865, 0.03919706, 0.28962926, -0.43537498], [0.0, 0.0, 0.0, 0.0], [-0.49239029, 0.02068535, 0.05622861, 0.41547633]]},
+    {"args": [[[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]], [0, 1, 2, 0]], "expected": [[-0.16666667, 0.08333333, 0.08333333], [0.08333333, -0.16666667, 0.08333333], [0.08333333, 0.08333333, -0.16666667], [-0.16666667, 0.08333333, 0.08333333]]},
+    {"args": [[[2.0, -1.0], [0.3, 0.7], [-2.0, 4.0], [1.0, 1.0], [0.0, -3.0]], [0, 1, -100, 1, 0]], "expected": [[-0.01185647, 0.01185647], [0.10032808, -0.10032808], [0.0, 0.0], [0.125, -0.125], [-0.01185647, 0.01185647]]},
+    {"args": [[[-3.0, -2.0, -1.0, 0.0, 1.0]], [4]], "expected": [[0.01165623, 0.03168492, 0.08612854, 0.23412166, -0.36359135]]}
+  ]
+}
