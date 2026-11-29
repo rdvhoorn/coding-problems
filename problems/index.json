@@ -70,5 +70,29 @@
     "title": "Softmax Cross-Entropy Gradient",
     "difficulty": "medium",
     "topic": "backprop"
+  },
+  {
+    "date": "2026-11-30",
+    "title": "1D Max Pooling",
+    "difficulty": "easy",
+    "topic": "conv and pooling"
+  },
+  {
+    "date": "2026-12-01",
+    "title": "K-Means Assignment Step",
+    "difficulty": "easy",
+    "topic": "classic ml"
+  },
+  {
+    "date": "2026-12-02",
+    "title": "Masked Attention Weights",
+    "difficulty": "medium",
+    "topic": "attention"
+  },
+  {
+    "date": "2026-12-03",
+    "title": "Next-Token Targets for Packed Sequences",
+    "difficulty": "medium",
+    "topic": "sequence ops"
   }
 ]

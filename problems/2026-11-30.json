@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-30",
+  "title": "1D Max Pooling",
+  "difficulty": "easy",
+  "topic": "conv and pooling",
+  "description": "**Max pooling** slides a window of `kernel_size` elements over a 1-D signal `x` of length $n$, moving `stride` elements at a time, and keeps the maximum of each window (no padding):\n\n$$y_i = \\max_{0 \\le j < k} x_{i s + j}, \\qquad i = 0, \\dots, L - 1, \\qquad L = \\left\\lfloor \\frac{n - k}{s} \\right\\rfloor + 1$$\n\nwith $k$ = `kernel_size` $\\ge 1$ and $s$ = `stride` $\\ge 1$. Windows that would run past the end are dropped. If $n < k$ there is no full window: return an empty array. Return a 1-D float array of length $L$. `x` may contain `-inf`.",
+  "signature": "def solution(x: np.ndarray, kernel_size: int, stride: int) -> np.ndarray:",
+  "array_args": {"x": "float64"},
+  "examples": [
+    {"args": [[1.0, 3.0, 2.0, 5.0, 4.0], 2, 1], "expected": [3.0, 3.0, 5.0, 5.0], "explanation": "Windows [1,3], [3,2], [2,5], [5,4]."},
+    {"args": [[4.0, -1.0, 7.0, 2.0, 8.0, 3.0, 6.0], 3, 2], "expected": [7.0, 8.0, 8.0], "explanation": "L = (7 - 3) // 2 + 1 = 3. Windows [4,-1,7], [7,2,8], [8,3,6]."}
+  ],
+  "public_tests": [
+    {"args": [[1.0, 3.0, 2.0, 5.0, 4.0], 2, 1], "expected": [3.0, 3.0, 5.0, 5.0]},
+    {"args": [[1.0, 3.0, 2.0, 5.0, 4.0, 0.0], 2, 2], "expected": [3.0, 5.0, 4.0]},
+    {"args": [[4.0, -1.0, 7.0, 2.0, 8.0, 3.0, 6.0], 3, 2], "expected": [7.0, 8.0, 8.0]}
+  ],
+  "hidden_tests": [
+    {"args": [[1.0, 2.0], 3, 1], "expected": []},
+    {"args": [[5.5], 1, 1], "expected": [5.5]},
+    {"args": [[2.0, 9.0, 4.0, 1.0, 3.0], 5, 2], "expected": [9.0]},
+    {"args": [[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], 2, 3], "expected": [2.0, 5.0]},
+    {"args": [[-3.0, -1.0, -2.0, -8.0, -5.0], 2, 1], "expected": [-1.0, -1.0, -2.0, -5.0]},
+    {"args": [[{"$float": "-inf"}, {"$float": "-inf"}, 1.0, {"$float": "-inf"}], 2, 1], "expected": [{"$float": "-inf"}, 1.0, 1.0]},
+    {"args": [[0.5, 0.5, 0.5, 0.5], 2, 2], "expected": [0.5, 0.5]},
+    {"args": [[1e+300, -1e+300, 3.0, 2.5, 7.25, -0.5, 4.0, 9.0, 1.0], 4, 1], "expected": [1e+300, 7.25, 7.25, 7.25, 9.0, 9.0]},
+    {"args": [[3.0, 1.0, 4.0, 1.0, 5.0, 9.0, 2.0, 6.0, 5.0, 3.0], 3, 3], "expected": [4.0, 9.0, 6.0]}
+  ]
+}

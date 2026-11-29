@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-03",
+  "title": "Next-Token Targets for Packed Sequences",
+  "difficulty": "medium",
+  "topic": "sequence ops",
+  "description": "To train a language model on **packed** batches, several documents share one row. `input_ids` has shape $(N, T)$ and `segment_ids` (same shape, integers) says which document each token belongs to; segment id $0$ marks **padding** (padding can be anywhere, e.g. left or right). Build the next-token targets:\n\n$$\\text{target}_{n,t} = \\begin{cases} \\text{ids}_{n,t+1} & \\text{if } t < T-1,\\ \\ \\text{seg}_{n,t} \\ne 0,\\ \\ \\text{seg}_{n,t+1} = \\text{seg}_{n,t} \\\\ -100 & \\text{otherwise} \\end{cases}$$\n\nSo a target is never taken across a document boundary, from or into padding, or past the end of the row. $-100$ is the usual *ignore index*. Note that the token id `0` is an ordinary token: only `segment_ids` decides what is padding. Return an integer array of shape $(N, T)$.",
+  "signature": "def solution(input_ids: np.ndarray, segment_ids: np.ndarray) -> np.ndarray:",
+  "array_args": {"input_ids": "int64", "segment_ids": "int64"},
+  "examples": [
+    {"args": [[[5, 6, 7, 8]], [[1, 1, 1, 1]]], "expected": [[6, 7, 8, -100]], "explanation": "One document: shift left by one, the last position has no next token."},
+    {"args": [[[5, 6, 7, 8, 9, 0]], [[1, 1, 2, 2, 2, 0]]], "expected": [[6, -100, 8, 9, -100, -100]], "explanation": "Position 1 ends document 1 (the next token belongs to document 2); position 4 is followed by padding; position 5 is padding."}
+  ],
+  "public_tests": [
+    {"args": [[[5, 6, 7, 8]], [[1, 1, 1, 1]]], "expected": [[6, 7, 8, -100]]},
+    {"args": [[[5, 6, 7, 8, 9, 0]], [[1, 1, 2, 2, 2, 0]]], "expected": [[6, -100, 8, 9, -100, -100]]},
+    {"args": [[[11, 12, 13, 0], [21, 22, 0, 0]], [[1, 1, 1, 0], [1, 1, 0, 0]]], "expected": [[12, 13, -100, -100], [22, -100, -100, -100]]}
+  ],
+  "hidden_tests": [
+    {"args": [[[42]], [[1]]], "expected": [[-100]]},
+    {"args": [[[0, 0, 0]], [[0, 0, 0]]], "expected": [[-100, -100, -100]]},
+    {"args": [[[0, 0, 7, 8, 9]], [[0, 0, 3, 3, 3]]], "expected": [[-100, -100, 8, 9, -100]]},
+    {"args": [[[1, 2, 3, 4, 5, 6]], [[1, 2, 3, 4, 5, 6]]], "expected": [[-100, -100, -100, -100, -100, -100]]},
+    {"args": [[[1, 2, 3, 4, 5, 6, 7, 8]], [[4, 4, 9, 9, 9, 4, 4, 0]]], "expected": [[2, -100, 4, 5, -100, 7, -100, -100]]},
+    {"args": [[[3, 1, 4, 1, 5], [9, 2, 6, 5, 3], [5, 8, 9, 7, 9]], [[1, 1, 2, 2, 2], [0, 1, 1, 1, 1], [7, 0, 7, 7, 0]]], "expected": [[1, -100, 1, 5, -100], [-100, 6, 5, 3, -100], [-100, -100, 7, -100, -100]]},
+    {"args": [[[100, 0, 101, 102]], [[1, 1, 1, 1]]], "expected": [[0, 101, 102, -100]]},
+    {"args": [[[7, 7, 7, 7], [8, 8, 8, 8]], [[1, 1, 0, 2], [2, 2, 2, 1]]], "expected": [[7, -100, -100, -100], [8, 8, -100, -100]]}
+  ]
+}

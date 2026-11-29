@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-01",
+  "title": "K-Means Assignment Step",
+  "difficulty": "easy",
+  "topic": "classic ml",
+  "description": "The **assignment step** of k-means gives every point the index of its nearest centroid. `points` has shape $(N, d)$ and `centroids` has shape $(K, d)$, with $N \\ge 1$ and $K \\ge 1$. Use squared Euclidean distance:\n\n$$a_i = \\arg\\min_{k} \\sum_{j=1}^{d} \\left(p_{i,j} - c_{k,j}\\right)^2$$\n\n**Ties**: if several centroids are equally close, pick the **lowest** index. Return an integer array of shape $(N,)$.",
+  "signature": "def solution(points: np.ndarray, centroids: np.ndarray) -> np.ndarray:",
+  "array_args": {"points": "float64", "centroids": "float64"},
+  "examples": [
+    {"args": [[[0.0, 0.0], [10.0, 10.0], [1.0, 2.0]], [[0.0, 0.0], [9.0, 9.0]]], "expected": [0, 1, 0], "explanation": "(1, 2) is at squared distance 5 from (0, 0) and 113 from (9, 9)."},
+    {"args": [[[1.0, 1.0]], [[0.0, 0.0], [2.0, 2.0]]], "expected": [0], "explanation": "(1, 1) is at squared distance 2 from both centroids: the tie goes to index 0."}
+  ],
+  "public_tests": [
+    {"args": [[[0.0, 0.0], [10.0, 10.0], [1.0, 2.0]], [[0.0, 0.0], [9.0, 9.0]]], "expected": [0, 1, 0]},
+    {"args": [[[1.0, 0.0], [5.0, 5.0], [-4.0, 1.0], [2.0, 2.0]], [[0.0, 0.0], [4.0, 4.0], [-5.0, 0.0]]], "expected": [0, 1, 2, 0]},
+    {"args": [[[1.0, 1.0]], [[0.0, 0.0], [2.0, 2.0]]], "expected": [0]}
+  ],
+  "hidden_tests": [
+    {"args": [[[1.0, 1.0], [3.0, 3.0]], [[2.0, 2.0]]], "expected": [0, 0]},
+    {"args": [[[2.0], [0.0], [4.0]], [[1.0], [3.0], [5.0]]], "expected": [0, 0, 1]},
+    {"args": [[[0.0, 0.0, 0.0]], [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, -1.0]]], "expected": [0]},
+    {"args": [[[1.0, 2.0], [1.0, 2.0]], [[5.0, 5.0], [1.0, 2.0], [1.0, 2.0]]], "expected": [1, 1]},
+    {"args": [[[1000.0, -1000.0], [-999.0, 1001.0], [0.5, 0.5]], [[-1000.0, 1000.0], [1000.0, -1000.0], [0.0, 0.0]]], "expected": [1, 0, 2]},
+    {"args": [[[0.1, 0.2, 0.3, 0.4], [4.0, 3.0, 2.0, 1.0]], [[1.0, 1.0, 1.0, 1.0], [3.0, 3.0, 3.0, 3.0]]], "expected": [0, 1]},
+    {"args": [[[3.0, 0.0], [0.0, 3.0], [-3.0, 0.0], [0.0, -3.0], [0.0, 0.0]], [[2.0, 0.0], [0.0, 2.0], [-2.0, 0.0], [0.0, -2.0]]], "expected": [0, 1, 2, 3, 0]},
+    {"args": [[[-1.5, 2.5], [7.0, -3.0], [0.0, 0.0], [2.0, 2.0], [-6.0, -6.0]], [[1.0, 1.0], [-2.0, 2.0], [5.0, -5.0]]], "expected": [1, 2, 0, 0, 1]}
+  ]
+}
