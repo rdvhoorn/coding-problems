@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-07",
+  "title": "KL Divergence",
+  "difficulty": "easy",
+  "topic": "losses",
+  "description": "The **Kullback–Leibler divergence** measures how much a distribution $q$ differs from a reference distribution $p$. Both are 1-D float arrays of the same length $V \\ge 1$ with non-negative entries that sum to 1. Use the natural log and the convention $0 \\cdot \\log(0 / q_i) = 0$:\n\n$$\\mathrm{KL}(p \\,\\|\\, q) = \\sum_{i \\,:\\, p_i > 0} p_i \\log \\frac{p_i}{q_i}$$\n\nTerms with $p_i = 0$ are skipped (even when $q_i = 0$). If some $p_i > 0$ has $q_i = 0$, the divergence is infinite: return `inf`. Return a Python `float`.",
+  "signature": "def solution(p: np.ndarray, q: np.ndarray) -> float:",
+  "array_args": {"p": "float64", "q": "float64"},
+  "examples": [
+    {"args": [[0.5, 0.5], [0.5, 0.5]], "expected": 0.0, "explanation": "Identical distributions: every term is 0.5 * log 1 = 0."},
+    {"args": [[1.0, 0.0], [0.5, 0.5]], "expected": 0.69314718, "explanation": "Only i = 0 counts: 1 * log(1 / 0.5) = log 2 ≈ 0.69314718."}
+  ],
+  "public_tests": [
+    {"args": [[1.0, 0.0], [0.5, 0.5]], "expected": 0.69314718},
+    {"args": [[0.25, 0.25, 0.5], [0.5, 0.25, 0.25]], "expected": 0.1732868},
+    {"args": [[0.5, 0.5], [0.9, 0.1]], "expected": 0.51082562}
+  ],
+  "hidden_tests": [
+    {"args": [[1.0], [1.0]], "expected": 0.0},
+    {"args": [[0.5, 0.5], [1.0, 0.0]], "expected": {"$float": "inf"}},
+    {"args": [[0.0, 1.0], [0.0, 1.0]], "expected": 0.0},
+    {"args": [[0.0, 0.3, 0.7], [0.0, 0.0, 1.0]], "expected": {"$float": "inf"}},
+    {"args": [[0.1, 0.2, 0.3, 0.4], [0.4, 0.3, 0.2, 0.1]], "expected": 0.45643482},
+    {"args": [[0.4, 0.3, 0.2, 0.1], [0.1, 0.2, 0.3, 0.4]], "expected": 0.45643482},
+    {"args": [[0.5, 0.5], [1e-12, 0.999999999999]], "expected": 13.12236338},
+    {"args": [[0.2, 0.2, 0.2, 0.2, 0.2], [0.2, 0.2, 0.2, 0.2, 0.2]], "expected": 0.0},
+    {"args": [[0.0, 0.0, 1.0], [0.6, 0.3, 0.1]], "expected": 2.30258509}
+  ]
+}

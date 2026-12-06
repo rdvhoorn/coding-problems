@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-09",
+  "title": "Sliding-Window Causal Mask",
+  "difficulty": "medium",
+  "topic": "masks",
+  "description": "In **sliding-window attention** (used by e.g. long-context LMs) each query position may only attend to itself and the previous $w - 1$ positions. Build the boolean mask for a sequence of length $T$, where `True` means *may attend*:\n\n$$\\text{mask}_{i,j} = (j \\le i) \\ \\wedge\\ (i - j < w), \\qquad 0 \\le i, j < T$$\n\nwith row $i$ the query and column $j$ the key. $w \\ge 1$: $w = 1$ lets every position see only itself, and $w \\ge T$ gives the ordinary causal (lower-triangular) mask. $T$ may be 0: return an empty array. Return a **bool** array of shape $(T, T)$.",
+  "signature": "def solution(T: int, w: int) -> np.ndarray:",
+  "examples": [
+    {"args": [4, 2], "expected": [[true, false, false, false], [true, true, false, false], [false, true, true, false], [false, false, true, true]], "explanation": "Each row has True on the diagonal and one step to the left: [[T,F,F,F],[T,T,F,F],[F,T,T,F],[F,F,T,T]]."},
+    {"args": [3, 5], "expected": [[true, false, false], [true, true, false], [true, true, true]], "explanation": "w ≥ T, so this is the plain causal mask."}
+  ],
+  "public_tests": [
+    {"args": [4, 2], "expected": [[true, false, false, false], [true, true, false, false], [false, true, true, false], [false, false, true, true]]},
+    {"args": [3, 5], "expected": [[true, false, false], [true, true, false], [true, true, true]]},
+    {"args": [5, 3], "expected": [[true, false, false, false, false], [true, true, false, false, false], [true, true, true, false, false], [false, true, true, true, false], [false, false, true, true, true]]}
+  ],
+  "hidden_tests": [
+    {"args": [0, 1], "expected": []},
+    {"args": [1, 1], "expected": [[true]]},
+    {"args": [1, 4], "expected": [[true]]},
+    {"args": [4, 1], "expected": [[true, false, false, false], [false, true, false, false], [false, false, true, false], [false, false, false, true]]},
+    {"args": [5, 5], "expected": [[true, false, false, false, false], [true, true, false, false, false], [true, true, true, false, false], [true, true, true, true, false], [true, true, true, true, true]]},
+    {"args": [6, 4], "expected": [[true, false, false, false, false, false], [true, true, false, false, false, false], [true, true, true, false, false, false], [true, true, true, true, false, false], [false, true, true, true, true, false], [false, false, true, true, true, true]]},
+    {"args": [3, 3], "expected": [[true, false, false], [true, true, false], [true, true, true]]},
+    {"args": [7, 2], "expected": [[true, false, false, false, false, false, false], [true, true, false, false, false, false, false], [false, true, true, false, false, false, false], [false, false, true, true, false, false, false], [false, false, false, true, true, false, false], [false, false, false, false, true, true, false], [false, false, false, false, false, true, true]]},
+    {"args": [2, 100], "expected": [[true, false], [true, true]]}
+  ]
+}

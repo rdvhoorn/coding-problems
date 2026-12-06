@@ -94,5 +94,29 @@
     "title": "Next-Token Targets for Packed Sequences",
     "difficulty": "medium",
     "topic": "sequence ops"
+  },
+  {
+    "date": "2026-12-07",
+    "title": "KL Divergence",
+    "difficulty": "easy",
+    "topic": "losses"
+  },
+  {
+    "date": "2026-12-08",
+    "title": "RMSNorm",
+    "difficulty": "easy",
+    "topic": "normalization"
+  },
+  {
+    "date": "2026-12-09",
+    "title": "Sliding-Window Causal Mask",
+    "difficulty": "medium",
+    "topic": "masks"
+  },
+  {
+    "date": "2026-12-10",
+    "title": "ROC-AUC by Pair Counting",
+    "difficulty": "medium",
+    "topic": "metrics"
   }
 ]

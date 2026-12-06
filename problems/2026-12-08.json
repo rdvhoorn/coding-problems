@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-08",
+  "title": "RMSNorm",
+  "difficulty": "easy",
+  "topic": "normalization",
+  "description": "**RMSNorm** is LayerNorm without the mean subtraction and without a bias: each row of `x` (shape $(N, d)$) is divided by its root-mean-square, then scaled elementwise by a learnable vector `g` of length $d$. Use the fixed constant $\\varepsilon = 10^{-6}$ inside the square root:\n\n$$y_{n,i} = \\frac{x_{n,i}}{\\sqrt{\\frac{1}{d} \\sum_{j=1}^{d} x_{n,j}^2 + \\varepsilon}} \\cdot g_i$$\n\nRows are normalised independently. An all-zero row maps to all zeros (the $\\varepsilon$ prevents division by zero). Return a float array of shape $(N, d)$.",
+  "signature": "def solution(x: np.ndarray, g: np.ndarray) -> np.ndarray:",
+  "array_args": {"x": "float64", "g": "float64"},
+  "examples": [
+    {"args": [[[1.0, -1.0, 1.0, -1.0]], [1.0, 2.0, 3.0, 4.0]], "expected": [[0.9999995, -1.999999, 2.9999985, -3.999998]], "explanation": "RMS of the row is 1 (the tiny ε changes nothing at this tolerance), so y = x * g."},
+    {"args": [[[3.0, 4.0]], [1.0, 1.0]], "expected": [[0.8485281, 1.1313708]], "explanation": "Mean square = (9 + 16) / 2 = 12.5, RMS = √12.5 ≈ 3.5355339, so y ≈ [0.8485281, 1.1313708]."}
+  ],
+  "public_tests": [
+    {"args": [[[3.0, 4.0]], [1.0, 1.0]], "expected": [[0.8485281, 1.1313708]]},
+    {"args": [[[1.0, -1.0, 1.0, -1.0]], [1.0, 2.0, 3.0, 4.0]], "expected": [[0.9999995, -1.999999, 2.9999985, -3.999998]]},
+    {"args": [[[2.0, 2.0], [0.0, 6.0]], [0.5, -1.0]], "expected": [[0.49999994, -0.99999988], [0.0, -1.41421352]]}
+  ],
+  "hidden_tests": [
+    {"args": [[[0.0, 0.0, 0.0]], [1.0, 2.0, 3.0]], "expected": [[0.0, 0.0, 0.0]]},
+    {"args": [[[5.0]], [2.0]], "expected": [[1.99999996]]},
+    {"args": [[[-7.0]], [1.0]], "expected": [[-0.99999999]]},
+    {"args": [[[1000000.0, -2000000.0, 3000000.0]], [1.0, 1.0, 1.0]], "expected": [[0.46291005, -0.9258201, 1.38873015]]},
+    {"args": [[[1.0, 2.0, 3.0], [-1.0, 0.0, 1.0], [0.1, 0.1, 0.1]], [1.0, 0.0, -2.0]], "expected": [[0.46291, 0.0, -2.77746], [-1.22474395, 0.0, -2.44948791], [0.99995, 0.0, -1.99990001]]},
+    {"args": [[[0.001, -0.002]], [1.0, 1.0]], "expected": [[0.53452248, -1.06904497]]},
+    {"args": [[[2.0, 0.0, -2.0, 4.0], [0.0, 0.0, 0.0, 0.0]], [0.5, 0.5, 2.0, 1.0]], "expected": [[0.40824826, 0.0, -1.63299303, 1.63299303], [0.0, 0.0, 0.0, 0.0]]},
+    {"args": [[[1.5, -2.5, 0.5]], [0.0, 0.0, 0.0]], "expected": [[0.0, -0.0, 0.0]]}
+  ]
+}
