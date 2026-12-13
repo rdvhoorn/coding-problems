@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-15",
+  "title": "Pairwise Cosine Similarity",
+  "difficulty": "easy",
+  "topic": "similarity",
+  "description": "Compute the **cosine similarity** between every row of `a` (shape $(N, D)$) and every row of `b` (shape $(M, D)$), as used for embedding retrieval. Both are float arrays with $N, M \\ge 1$ and $D \\ge 1$. The result `S` has shape $(N, M)$:\n\n$$S_{ij} = \\frac{a_i \\cdot b_j}{\\lVert a_i \\rVert_2 \\, \\lVert b_j \\rVert_2}$$\n\nIf either vector of a pair is all zeros, its similarity is defined as `0.0` (no division by zero, no `nan`). Return a float array of shape $(N, M)$.",
+  "signature": "def solution(a: np.ndarray, b: np.ndarray) -> np.ndarray:",
+  "array_args": {"a": "float64", "b": "float64"},
+  "examples": [
+    {"args": [[[3.0, 4.0]], [[6.0, 8.0], [-3.0, -4.0], [4.0, -3.0]]], "expected": [[1.0, -1.0, 0.0]], "explanation": "(6, 8) is (3, 4) scaled up: 1. (-3, -4) points the other way: -1. (4, -3) is orthogonal: 12 - 12 = 0."},
+    {"args": [[[1.0, 2.0, 3.0], [0.0, 0.0, 0.0]], [[1.0, 0.0, 0.0], [2.0, 4.0, 6.0]]], "expected": [[0.26726124, 1.0], [0.0, 0.0]], "explanation": "Row 0 vs (1, 0, 0): 1 / √14 ≈ 0.26726. The second row of a is a zero vector, so its similarities are 0."}
+  ],
+  "public_tests": [
+    {"args": [[[1.0, 0.0], [0.0, 1.0]], [[1.0, 1.0]]], "expected": [[0.70710678], [0.70710678]]},
+    {"args": [[[3.0, 4.0]], [[6.0, 8.0], [-3.0, -4.0], [4.0, -3.0]]], "expected": [[1.0, -1.0, 0.0]]},
+    {"args": [[[1.0, 2.0, 3.0], [0.0, 0.0, 0.0]], [[1.0, 0.0, 0.0], [2.0, 4.0, 6.0]]], "expected": [[0.26726124, 1.0], [0.0, 0.0]]}
+  ],
+  "hidden_tests": [
+    {"args": [[[0.0, 0.0]], [[0.0, 0.0]]], "expected": [[0.0]]},
+    {"args": [[[5.0]], [[-2.0], [3.0], [0.0]]], "expected": [[-1.0, 1.0, 0.0]]},
+    {"args": [[[1e+100, 1e+100]], [[1e-100, 0.0], [-1e-100, -1e-100]]], "expected": [[0.70710678, -1.0]]},
+    {"args": [[[1.0, -2.0, 0.5, 3.0]], [[1.0, -2.0, 0.5, 3.0]]], "expected": [[1.0]]},
+    {"args": [[[1.0, 2.0], [3.0, -1.0], [-2.0, 0.5]], [[0.5, 0.5], [2.0, -3.0]]], "expected": [[0.9486833, -0.49613894], [0.4472136, 0.78935222], [-0.51449576, -0.73994007]]},
+    {"args": [[[2.0, 0.0, -1.0], [0.0, 3.0, 4.0]], [[0.0, 0.0, 0.0], [1.0, 1.0, 1.0]]], "expected": [[0.0, 0.25819889], [0.0, 0.80829038]]},
+    {"args": [[[-1.0, -1.0]], [[1.0, 1.0]]], "expected": [[-1.0]]}
+  ]
+}

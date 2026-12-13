@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-14",
+  "title": "GELU (tanh Approximation)",
+  "difficulty": "easy",
+  "topic": "activations",
+  "description": "The **GELU** activation used in BERT and GPT-2 is usually computed with a tanh approximation instead of the exact Gaussian CDF. Apply it elementwise to `x`, a float array that is either 1-D of shape $(N,)$ or 2-D of shape $(N, D)$:\n\n$$\\mathrm{GELU}(x) = \\tfrac{1}{2}\\,x\\left(1 + \\tanh\\!\\left(\\sqrt{2/\\pi}\\,\\left(x + 0.044715\\,x^3\\right)\\right)\\right)$$\n\nReturn an array of the **same shape** as `x` (an empty input gives an empty output). The result must stay finite for large $|x|$: it tends to $x$ for large positive $x$ and to $0$ for large negative $x$.",
+  "signature": "def solution(x: np.ndarray) -> np.ndarray:",
+  "array_args": {"x": "float64"},
+  "examples": [
+    {"args": [[0.0, 1.0, -1.0]], "expected": [0.0, 0.84119199, -0.15880801], "explanation": "GELU(0) = 0. For x = 1: tanh(0.79788 · 1.044715) = tanh(0.83357) ≈ 0.68238, so 0.5 · 1.68238 ≈ 0.84119. GELU(-1) = GELU(1) - 1 ≈ -0.15881."}
+  ],
+  "public_tests": [
+    {"args": [[0.0, 1.0, -1.0]], "expected": [0.0, 0.84119199, -0.15880801]},
+    {"args": [[2.0, -0.5, 0.5]], "expected": [1.95459769, -0.15428599, 0.34571401]},
+    {"args": [[[1.5, -2.0], [0.0, 3.0]]], "expected": [[1.39957158, -0.04540231], [0.0, 2.99636261]]}
+  ],
+  "hidden_tests": [
+    {"args": [[]], "expected": []},
+    {"args": [[0.0]], "expected": [0.0]},
+    {"args": [[-3.0, -6.0, -10.0]], "expected": [-0.00363739, -0.0, -0.0]},
+    {"args": [[1000.0, -1000.0]], "expected": [1000.0, -0.0]},
+    {"args": [[[0.1], [-0.1], [4.0]]], "expected": [[0.05398275], [-0.04601725], [3.99992975]]},
+    {"args": [[1e-08, -1e-08]], "expected": [1e-08, -0.0]},
+    {"args": [[0.7978845608, -0.25, 2.5, -1.75]], "expected": [0.62827571, -0.10032465, 2.48491573, -0.07020462]}
+  ]
+}

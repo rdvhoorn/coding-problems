@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-17",
+  "title": "Clip Gradients by Global Norm",
+  "difficulty": "medium",
+  "topic": "optimizers",
+  "description": "**Gradient clipping by global norm** (as in `torch.nn.utils.clip_grad_norm_`) rescales all parameter gradients together so their combined L2 norm is at most `max_norm`. `grads` is a list of $K$ gradient vectors, each a plain list of floats with its own length (vectors and the list itself may be empty). `max_norm` is a float $c > 0$.\n\n$$n = \\sqrt{\\sum_{k}\\sum_{i} g_{k,i}^2}, \\qquad s = \\begin{cases} c / n & n > c \\\\ 1 & n \\le c \\end{cases}, \\qquad g'_{k,i} = s \\cdot g_{k,i}$$\n\nReturn a pair `[clipped, n]`: `clipped` is a list of $K$ lists with the same lengths as `grads`, and `n` is the **original** total norm as a Python `float` (`0.0` when there are no elements). Values can be as large as $10^{100}$, so squaring them is still safe in float64.",
+  "signature": "def solution(grads: list, max_norm: float) -> list:",
+  "examples": [
+    {"args": [[[3.0, 4.0]], 1.0], "expected": [[[0.6, 0.8]], 5.0], "explanation": "n = √(9 + 16) = 5 > 1, so s = 1/5: (0.6, 0.8). The original norm 5 is returned."},
+    {"args": [[[1.0, 2.0], [2.0]], 5.0], "expected": [[[1.0, 2.0], [2.0]], 3.0], "explanation": "n = √(1 + 4 + 4) = 3 ≤ 5: nothing changes."}
+  ],
+  "public_tests": [
+    {"args": [[[3.0, 4.0]], 1.0], "expected": [[[0.6, 0.8]], 5.0]},
+    {"args": [[[1.0, 2.0], [2.0]], 5.0], "expected": [[[1.0, 2.0], [2.0]], 3.0]},
+    {"args": [[[1.0, -1.0], [1.0], [-1.0, 1.0, 1.0]], 2.0], "expected": [[[0.81649658, -0.81649658], [0.81649658], [-0.81649658, 0.81649658, 0.81649658]], 2.44948974]}
+  ],
+  "hidden_tests": [
+    {"args": [[], 1.0], "expected": [[], 0.0]},
+    {"args": [[[], [0.0, 0.0]], 1.0], "expected": [[[], [0.0, 0.0]], 0.0]},
+    {"args": [[[], [3.0], []], 0.5], "expected": [[[], [0.5], []], 3.0]},
+    {"args": [[[-6.0, 8.0]], 10.0], "expected": [[[-6.0, 8.0]], 10.0]},
+    {"args": [[[1e+100, 1e+100]], 1.0], "expected": [[[0.70710678, 0.70710678]], 1.414213562373095e+100]},
+    {"args": [[[0.5, -0.5, 0.5, -0.5]], 0.25], "expected": [[[0.125, -0.125, 0.125, -0.125]], 1.0]},
+    {"args": [[[2.0], [-3.0], [6.0]], 3.5], "expected": [[[1.0], [-1.5], [3.0]], 7.0]},
+    {"args": [[[0.001, 0.002]], 1.0], "expected": [[[0.001, 0.002]], 0.00223607]}
+  ]
+}

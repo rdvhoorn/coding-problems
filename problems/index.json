@@ -118,5 +118,29 @@
     "title": "ROC-AUC by Pair Counting",
     "difficulty": "medium",
     "topic": "metrics"
+  },
+  {
+    "date": "2026-12-14",
+    "title": "GELU (tanh Approximation)",
+    "difficulty": "easy",
+    "topic": "activations"
+  },
+  {
+    "date": "2026-12-15",
+    "title": "Pairwise Cosine Similarity",
+    "difficulty": "easy",
+    "topic": "similarity"
+  },
+  {
+    "date": "2026-12-16",
+    "title": "Repetition Penalty",
+    "difficulty": "medium",
+    "topic": "sampling"
+  },
+  {
+    "date": "2026-12-17",
+    "title": "Clip Gradients by Global Norm",
+    "difficulty": "medium",
+    "topic": "optimizers"
   }
 ]
