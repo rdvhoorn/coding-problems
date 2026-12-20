@@ -142,5 +142,29 @@
     "title": "Clip Gradients by Global Norm",
     "difficulty": "medium",
     "topic": "optimizers"
+  },
+  {
+    "date": "2026-12-21",
+    "title": "Huber Loss",
+    "difficulty": "easy",
+    "topic": "losses"
+  },
+  {
+    "date": "2026-12-22",
+    "title": "Multi-Hot Encoding",
+    "difficulty": "easy",
+    "topic": "encodings"
+  },
+  {
+    "date": "2026-12-23",
+    "title": "Sinusoidal Positional Encoding",
+    "difficulty": "medium",
+    "topic": "positional encodings"
+  },
+  {
+    "date": "2026-12-24",
+    "title": "Linear Layer Backward Pass",
+    "difficulty": "medium",
+    "topic": "backprop"
   }
 ]

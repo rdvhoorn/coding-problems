@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-22",
+  "title": "Multi-Hot Encoding",
+  "difficulty": "easy",
+  "topic": "encodings",
+  "description": "In **multi-label** classification each example can have several labels at once, so the target is a **multi-hot** vector instead of a one-hot one. `labels` is a plain Python list of $N$ lists of ints (each inner list may be empty and may repeat a label), and `num_classes` is an int $C \\ge 1$.\n\n$$Y_{n,c} = \\begin{cases} 1 & c \\in \\text{labels}[n] \\\\ 0 & \\text{otherwise} \\end{cases}, \\qquad Y \\in \\{0,1\\}^{N \\times C}$$\n\nReturn $Y$ as an `(N, C)` integer matrix (NumPy int array or list of lists of ints). Rules: a repeated label still gives `1`; any label outside $[0, C)$ (e.g. `-1` as an ignore value) is **ignored**; if $N = 0$, return `[]`.",
+  "signature": "def solution(labels: list, num_classes: int) -> list:",
+  "examples": [
+    {"args": [[[0, 2], [1]], 3], "expected": [[1, 0, 1], [0, 1, 0]], "explanation": "Row 0 has classes 0 and 2, row 1 has class 1."},
+    {"args": [[[3, 3, -1], []], 4], "expected": [[0, 0, 0, 1], [0, 0, 0, 0]], "explanation": "The repeated 3 gives a single 1, −1 is ignored, and the empty row is all zeros."}
+  ],
+  "public_tests": [
+    {"args": [[[0, 2], [1]], 3], "expected": [[1, 0, 1], [0, 1, 0]]},
+    {"args": [[[3, 3, -1], []], 4], "expected": [[0, 0, 0, 1], [0, 0, 0, 0]]},
+    {"args": [[[4, 0], [1, 2, 3], [2]], 5], "expected": [[1, 0, 0, 0, 1], [0, 1, 1, 1, 0], [0, 0, 1, 0, 0]]}
+  ],
+  "hidden_tests": [
+    {"args": [[], 3], "expected": []},
+    {"args": [[[0]], 1], "expected": [[1]]},
+    {"args": [[[]], 2], "expected": [[0, 0]]},
+    {"args": [[[0, 1, 2, 3]], 4], "expected": [[1, 1, 1, 1]]},
+    {"args": [[[5, 7], [-2]], 3], "expected": [[0, 0, 0], [0, 0, 0]]},
+    {"args": [[[1, 1, 1, 1]], 2], "expected": [[0, 1]]},
+    {"args": [[[2], [0], [1], [2, 0]], 3], "expected": [[0, 0, 1], [1, 0, 0], [0, 1, 0], [1, 0, 1]]},
+    {"args": [[[9, 0, 9], [3, 6]], 10], "expected": [[1, 0, 0, 0, 0, 0, 0, 0, 0, 1], [0, 0, 0, 1, 0, 0, 1, 0, 0, 0]]}
+  ]
+}
