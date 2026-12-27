@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-28",
+  "title": "Confusion Matrix",
+  "difficulty": "easy",
+  "topic": "metrics",
+  "description": "A **confusion matrix** counts how often each true class was predicted as each class. It is the starting point for accuracy, precision, recall and F1. Given integer arrays `y_true` and `y_pred` of shape `(N,)` and the number of classes $C$ = `num_classes` $\\ge 1$, compute\n\n$$M_{ij} = \\#\\{\\, n : y^{\\text{true}}_n = i \\ \\text{ and } \\ y^{\\text{pred}}_n = j \\,\\}$$\n\nso **rows are true classes** and **columns are predicted classes**.\n\n- Samples with `y_true == -1` are unlabelled: skip them. All other labels and all predictions are in $[0, C)$.\n- If $N = 0$ or every sample is skipped, return all zeros.\n\nReturn a `(C, C)` integer array.",
+  "signature": "def solution(y_true: np.ndarray, y_pred: np.ndarray, num_classes: int) -> np.ndarray:",
+  "array_args": {"y_true": "int64", "y_pred": "int64"},
+  "examples": [
+    {"args": [[0, 1, 1, 0], [0, 1, 0, 0], 2], "expected": [[2, 0], [1, 1]], "explanation": "Both class-0 samples are predicted 0. Of the two class-1 samples, one is predicted 1 and one is predicted 0."},
+    {"args": [[2, -1, 0], [1, 2, 0], 3], "expected": [[1, 0, 0], [0, 0, 0], [0, 1, 0]], "explanation": "The middle sample is unlabelled and skipped. The others count at (2, 1) and (0, 0)."}
+  ],
+  "public_tests": [
+    {"args": [[0, 1, 1, 0], [0, 1, 0, 0], 2], "expected": [[2, 0], [1, 1]]},
+    {"args": [[2, -1, 0], [1, 2, 0], 3], "expected": [[1, 0, 0], [0, 0, 0], [0, 1, 0]]},
+    {"args": [[0, 1, 2, 2, 1, 0, 2], [0, 2, 2, 2, 1, 1, 0], 3], "expected": [[1, 1, 0], [0, 1, 1], [1, 0, 2]]}
+  ],
+  "hidden_tests": [
+    {"args": [[], [], 3], "expected": [[0, 0, 0], [0, 0, 0], [0, 0, 0]]},
+    {"args": [[-1, -1, -1], [0, 1, 1], 2], "expected": [[0, 0], [0, 0]]},
+    {"args": [[0, 0, 0], [0, 0, 0], 1], "expected": [[3]]},
+    {"args": [[3], [0], 4], "expected": [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [1, 0, 0, 0]]},
+    {"args": [[1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0], 2], "expected": [[0, 0], [6, 0]]},
+    {"args": [[0, 1, 2, 3], [0, 1, 2, 3], 5], "expected": [[1, 0, 0, 0, 0], [0, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 0, 1, 0], [0, 0, 0, 0, 0]]},
+    {"args": [[4, -1, 4, 0, 2, -1, 4, 3, 1, 0], [4, 4, 1, 0, 2, 0, 4, 2, 1, 3], 5], "expected": [[1, 0, 0, 1, 0], [0, 1, 0, 0, 0], [0, 0, 1, 0, 0], [0, 0, 1, 0, 0], [0, 1, 0, 0, 2]]},
+    {"args": [[0, 1, 2, 0, 1, 2, 0, 1, 2], [1, 2, 0, 1, 2, 0, 1, 2, 0], 3], "expected": [[0, 3, 0], [0, 0, 3], [3, 0, 0]]},
+    {"args": [[-1, 0, 1, -1], [1, 1, 0, 0], 2], "expected": [[0, 1], [1, 0]]}
+  ]
+}

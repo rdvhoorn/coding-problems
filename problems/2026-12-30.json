@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-30",
+  "title": "Group Normalization",
+  "difficulty": "medium",
+  "topic": "normalization",
+  "description": "**Group normalization** sits between LayerNorm and InstanceNorm: it splits the features of each sample into groups and normalises every group separately, so it does not depend on the batch size. The input `x` is a float array of shape `(N, C)` with $N, C \\ge 1$. Split the $C$ features into $G$ = `num_groups` **contiguous** groups of $K = C / G$ features ($C$ is always divisible by $G$). For sample $n$ and group $g$, containing the features $S_g = \\{gK, \\dots, (g+1)K - 1\\}$:\n\n$$\\mu_{ng} = \\frac{1}{K}\\sum_{c \\in S_g} x_{nc}, \\qquad \\sigma^2_{ng} = \\frac{1}{K}\\sum_{c \\in S_g} (x_{nc} - \\mu_{ng})^2$$\n\n$$y_{nc} = \\frac{x_{nc} - \\mu_{ng}}{\\sqrt{\\sigma^2_{ng} + \\epsilon}} \\quad \\text{for } c \\in S_g, \\qquad \\epsilon = 10^{-5}$$\n\nUse the **population** variance (divide by $K$) and keep $\\epsilon$ inside the square root. A constant group, including any group with $K = 1$, becomes 0. There is no learnable scale or shift.\n\nReturn a float array of shape `(N, C)`, with the features in their original order.",
+  "signature": "def solution(x: np.ndarray, num_groups: int) -> np.ndarray:",
+  "array_args": {"x": "float64"},
+  "examples": [
+    {"args": [[[1.0, 3.0, 10.0, 20.0]], 2], "expected": [[-0.999995, 0.999995, -0.9999998, 0.9999998]], "explanation": "Group [1, 3] has mean 2 and variance 1: ±1/√1.00001 ≈ ±0.999995. Group [10, 20] has mean 15 and variance 25: ±5/√25.00001 ≈ ±0.9999998."}
+  ],
+  "public_tests": [
+    {"args": [[[1.0, 3.0, 10.0, 20.0]], 2], "expected": [[-0.999995, 0.999995, -0.9999998, 0.9999998]]},
+    {"args": [[[1.0, 2.0, 3.0, 4.0], [0.0, 0.0, 5.0, -5.0]], 1], "expected": [[-1.34163542, -0.44721181, 0.44721181, 1.34163542], [0.0, 0.0, 1.414213, -1.414213]]},
+    {"args": [[[1.0, 2.0, 6.0, -1.0, 0.0, 1.0], [4.0, 4.0, 4.0, 2.0, 0.0, 7.0]], 2], "expected": [[-0.92581911, -0.46290955, 1.38872866, -1.22473569, 0.0, 1.22473569], [0.0, 0.0, 0.0, -0.33968291, -1.01904874, 1.35873166]]}
+  ],
+  "hidden_tests": [
+    {"args": [[[7.0]], 1], "expected": [[0.0]]},
+    {"args": [[[1.0, -2.0, 3.0]], 3], "expected": [[0.0, 0.0, 0.0]]},
+    {"args": [[[5.0, 5.0, 5.0, 5.0], [-3.0, -3.0, 2.0, 2.0]], 2], "expected": [[0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0]]},
+    {"args": [[[1.0, 2.0], [100.0, 300.0], [-5.0, 5.0]], 1], "expected": [[-0.99998, 0.99998], [-1.0, 1.0], [-0.9999998, 0.9999998]]},
+    {"args": [[[0.001, 0.002, 0.003, 0.001]], 2], "expected": [[-0.15617376, 0.15617376, 0.30151134, -0.30151134]]},
+    {"args": [[[1000000.0, 1000002.0, -1000000.0, -999996.0]], 2], "expected": [[-0.999995, 0.999995, -0.99999875, 0.99999875]]},
+    {"args": [[[1.0, 9.0, 2.0, 8.0, 3.0, 7.0, 4.0, 6.0], [-1.0, 0.5, 2.5, -4.0, 0.0, 0.0, 1.5, -1.5]], 4], "expected": [[-0.99999969, 0.99999969, -0.99999944, 0.99999944, -0.99999875, 0.99999875, -0.999995, 0.999995], [-0.99999111, 0.99999111, 0.99999953, -0.99999953, 0.0, 0.0, 0.99999778, -0.99999778]]},
+    {"args": [[[3.0, -1.0, 4.0, 1.0, -5.0, 9.0, 2.0, 6.0]], 2], "expected": [[0.65094367, -1.43207608, 1.17169861, -0.3905662, -1.52553987, 1.1441549, -0.19069248, 0.57207745]]},
+    {"args": [[[0.0, 0.0, 0.0, 0.0, 0.0, 1.0], [2.0, 4.0, 6.0, 8.0, 10.0, 12.0], [-1.5, 2.5, 0.5, -0.5, 3.5, -2.5]], 3], "expected": [[0.0, 0.0, 0.0, 0.0, -0.99998, 0.99998], [-0.999995, 0.999995, -0.999995, 0.999995, -0.999995, 0.999995], [-0.99999875, 0.99999875, 0.99998, -0.99998, 0.99999944, -0.99999944]]}
+  ]
+}

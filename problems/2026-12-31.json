@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-31",
+  "title": "1D Convolution with Stride",
+  "difficulty": "medium",
+  "topic": "conv and pooling",
+  "description": "A **1-D convolution** layer slides a small kernel over a signal and takes a dot product at each position. As in deep-learning libraries, this is really **cross-correlation**: the kernel is **not flipped**. Given a 1-D float signal `x` of length $n \\ge 0$, a 1-D float `kernel` $w$ of length $k \\ge 1$ and an int `stride` $s \\ge 1$, with no padding (\"valid\"):\n\n$$y_i = \\sum_{j=0}^{k-1} x_{i s + j}\\, w_j, \\qquad i = 0, \\dots, L - 1, \\qquad L = \\left\\lfloor \\frac{n - k}{s} \\right\\rfloor + 1$$\n\n- Windows that would run past the end of `x` are dropped.\n- If $n < k$ there is no full window: return an empty array.\n\nReturn a 1-D float array of length $L$. Try to do it without a Python loop over the positions: build an $(L, k)$ index matrix, then use one matrix-vector product.",
+  "signature": "def solution(x: np.ndarray, kernel: np.ndarray, stride: int) -> np.ndarray:",
+  "array_args": {"x": "float64", "kernel": "float64"},
+  "examples": [
+    {"args": [[1.0, 2.0, 4.0, 7.0], [-1.0, 1.0], 1], "expected": [1.0, 2.0, 3.0], "explanation": "The kernel [-1, 1] takes differences of neighbours: 2-1, 4-2, 7-4. A flipped kernel would give the opposite signs."},
+    {"args": [[1.0, 0.0, 2.0, 3.0, 1.0, 5.0], [1.0, 2.0, 3.0], 2], "expected": [7.0, 11.0], "explanation": "L = (6 - 3) // 2 + 1 = 2. Windows [1, 0, 2] → 1 + 0 + 6 = 7 and [2, 3, 1] → 2 + 6 + 3 = 11. The last element does not fit a full window."}
+  ],
+  "public_tests": [
+    {"args": [[1.0, 2.0, 4.0, 7.0], [-1.0, 1.0], 1], "expected": [1.0, 2.0, 3.0]},
+    {"args": [[1.0, 0.0, 2.0, 3.0, 1.0, 5.0], [1.0, 2.0, 3.0], 2], "expected": [7.0, 11.0]},
+    {"args": [[0.5, -1.0, 2.0, 0.0, 3.0, -2.0, 1.0], [1.0, 0.0, -0.5], 3], "expected": [-0.5, 1.0]}
+  ],
+  "hidden_tests": [
+    {"args": [[], [1.0, 2.0], 1], "expected": []},
+    {"args": [[1.0, 2.0], [1.0, 1.0, 1.0], 1], "expected": []},
+    {"args": [[3.0], [-2.0], 4], "expected": [-6.0]},
+    {"args": [[1.0, 2.0, 3.0, 4.0], [0.5, -1.0, 2.0, 1.5], 3], "expected": [10.5]},
+    {"args": [[1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], [2.0], 3], "expected": [2.0, 8.0, 14.0]},
+    {"args": [[1.0, 2.0, 3.0, 4.0, 5.0], [1.0, 10.0], 5], "expected": [21.0]},
+    {"args": [[-1.5, 2.0, 0.25, -4.0, 3.0, 1.0, 0.0, 2.5], [0.2, -0.4, 0.6], 1], "expected": [-0.95, -2.1, 3.45, -1.4, 0.2, 1.7]},
+    {"args": [[1000000.0, -2000000.0, 3000000.0, 4000000.0, -5000000.0], [0.5, 0.25], 2], "expected": [0.0, 2500000.0]},
+    {"args": [[0.0, 0.0, 1.0, 0.0, 0.0, 0.0], [3.0, 2.0, 1.0], 1], "expected": [1.0, 2.0, 3.0, 0.0]},
+    {"args": [[2.0, 4.0, 1.0, 3.0, 5.0, 7.0, 6.0, 8.0, 9.0, 0.0], [1.0, 0.0, -1.0, 2.0], 3], "expected": [7.0, 8.0, -3.0]}
+  ]
+}

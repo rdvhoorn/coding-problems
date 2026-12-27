@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-29",
+  "title": "Softmax with Temperature",
+  "difficulty": "easy",
+  "topic": "sampling",
+  "description": "Language models control the randomness of sampling with a **temperature** $\\tau$: low values sharpen the next-token distribution, high values flatten it. Given a 1-D float array `logits` of shape `(V,)` with $V \\ge 1$ and a float `temperature` $\\tau \\ge 0$, return the probabilities\n\n$$p_i = \\frac{\\exp(z_i / \\tau)}{\\sum_{j} \\exp(z_j / \\tau)} \\qquad (\\tau > 0)$$\n\n- If $\\tau = 0$, return the greedy limit: a **one-hot** vector with 1 at the largest logit. On ties, the **lowest index** wins.\n- Logits can be large and $\\tau$ can be small, so $z_i / \\tau$ may be in the thousands. The result must not overflow to `inf` or `nan`.\n- A logit may be `-inf` (a filtered token): its probability is 0. At least one logit is finite.\n\nReturn a float array of shape `(V,)`.",
+  "signature": "def solution(logits: np.ndarray, temperature: float) -> np.ndarray:",
+  "array_args": {"logits": "float64"},
+  "examples": [
+    {"args": [[0.0, 0.69314718056], 0.5], "expected": [0.2, 0.8], "explanation": "Dividing by 0.5 doubles the logits to [0, 2·log 2], so the weights are [1, 4] and p = [1/5, 4/5]."},
+    {"args": [[1.0, 3.0, 3.0], 0.0], "expected": [0.0, 1.0, 0.0], "explanation": "Temperature 0 is greedy. Indices 1 and 2 tie, so the lower index wins."}
+  ],
+  "public_tests": [
+    {"args": [[0.0, 0.69314718056], 0.5], "expected": [0.2, 0.8]},
+    {"args": [[1.0, 3.0, 3.0], 0.0], "expected": [0.0, 1.0, 0.0]},
+    {"args": [[2.0, 1.0, 0.0, -1.0], 2.0], "expected": [0.45505423, 0.27600434, 0.1674051, 0.10153632]}
+  ],
+  "hidden_tests": [
+    {"args": [[5.0], 0.7], "expected": [1.0]},
+    {"args": [[-4.0], 0.0], "expected": [1.0]},
+    {"args": [[1000.0, 999.0, 998.0], 1.0], "expected": [0.66524096, 0.24472847, 0.09003057]},
+    {"args": [[10.0, 9.99, -10.0], 0.01], "expected": [0.73105858, 0.26894142, 0.0]},
+    {"args": [[{"$float": "-inf"}, 1.0, {"$float": "-inf"}, 2.0], 1.5], "expected": [0.0, 0.33924363, 0.0, 0.66075637]},
+    {"args": [[{"$float": "-inf"}, -7.0, -7.0, -9.0], 0.0], "expected": [0.0, 1.0, 0.0, 0.0]},
+    {"args": [[-2000.0, -2001.0, -1999.5], 0.5], "expected": [0.25949646, 0.03511903, 0.70538451]},
+    {"args": [[3.0, -1.0, 0.5, 2.0], 1000.0], "expected": [0.2504689, 0.24946903, 0.24984351, 0.25021856]},
+    {"args": [[2.5, 2.5, 2.5, 2.5], 0.1], "expected": [0.25, 0.25, 0.25, 0.25]},
+    {"args": [[-1.0, -0.5, -3.0], 0.0], "expected": [0.0, 1.0, 0.0]}
+  ]
+}

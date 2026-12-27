@@ -166,5 +166,29 @@
     "title": "Linear Layer Backward Pass",
     "difficulty": "medium",
     "topic": "backprop"
+  },
+  {
+    "date": "2026-12-28",
+    "title": "Confusion Matrix",
+    "difficulty": "easy",
+    "topic": "metrics"
+  },
+  {
+    "date": "2026-12-29",
+    "title": "Softmax with Temperature",
+    "difficulty": "easy",
+    "topic": "sampling"
+  },
+  {
+    "date": "2026-12-30",
+    "title": "Group Normalization",
+    "difficulty": "medium",
+    "topic": "normalization"
+  },
+  {
+    "date": "2026-12-31",
+    "title": "1D Convolution with Stride",
+    "difficulty": "medium",
+    "topic": "conv and pooling"
   }
 ]
